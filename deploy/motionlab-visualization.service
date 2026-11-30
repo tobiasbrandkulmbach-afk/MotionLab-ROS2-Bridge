@@ -1,0 +1,31 @@
+[Unit]
+Description=Motion Lab visualization: robot_state_publisher for EM8000, EM1500, Comau and the platform legs (RViz runs on the clients)
+After=motionlab-ros2-bridge.service
+Wants=motionlab-ros2-bridge.service
+
+[Service]
+User=motionlab-ros2
+Group=motionlab-ros2
+ExecStart=/bin/bash -c 'source /etc/profile.d/motionlab-ros2.sh && exec ros2 launch motionlab_description display.launch.py rviz:=false'
+Environment=HOME=/var/lib/motionlab-ros2
+Environment=ROS_LOG_DIR=/var/log/motionlab-ros2
+StateDirectory=motionlab-ros2
+LogsDirectory=motionlab-ros2
+Restart=always
+RestartSec=3
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

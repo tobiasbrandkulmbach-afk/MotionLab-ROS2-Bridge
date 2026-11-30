@@ -1,0 +1,32 @@
+[Unit]
+Description=Motion Lab Xbox controller teleop (USB on the motionlabserver)
+After=motionlab-ros2-bridge.service
+Wants=motionlab-ros2-bridge.service
+
+[Service]
+User=motionlab-ros2
+Group=motionlab-ros2
+SupplementaryGroups=input
+ExecStart=/bin/bash -c 'source /etc/profile.d/motionlab-ros2.sh && exec ros2 launch motionlab_teleop xbox.launch.py'
+Environment=HOME=/var/lib/motionlab-ros2
+Environment=ROS_LOG_DIR=/var/log/motionlab-ros2
+StateDirectory=motionlab-ros2
+LogsDirectory=motionlab-ros2
+Restart=always
+RestartSec=3
+
+# hardening (no PrivateDevices: the controller is /dev/input/event*, reachable through the group input)
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

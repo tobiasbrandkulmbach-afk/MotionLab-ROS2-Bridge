@@ -1,0 +1,14 @@
+/motionlab/motionlab_bridge:
+  ros__parameters:
+    plc_ip: "192.168.90.150"
+    plc_netid: "192.168.0.235.1.1"
+    plc_port: 851
+    local_netid: "192.168.90.102.1.1"   # own IP .102 + own PLC route: the PLC allows one ADS connection per IP (collector uses .101)
+    symbol_out: "GVL_Remote.stOut"
+    symbol_in: "GVL_Remote.stInRos2"
+    rate_hz: 100.0          # read stOut + write stInRos2 per cycle
+    status_rate_hz: 10.0
+    cmd_timeout: 0.2        # s, stale command stream -> watchdog stops -> PLC sees the way as lost
+    cmd_forget: 5.0         # s, then the device goes back to "hold actual"
+    ads_timeout_ms: 500
+    write_enabled: true     # false = read only (stInRos2 is not written, way stays "no signal")

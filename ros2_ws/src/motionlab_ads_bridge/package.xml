@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>motionlab_ads_bridge</name>
+  <version>0.2.0</version>
+  <description>ROS2 bridge to the Motion Lab Main_PLC (remote way ROS2 over ADS: GVL_Remote.stOut / stInRos2), C++ with the Beckhoff AdsLib</description>
+  <maintainer email="maintainer@example.com">Tobias Brand</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>diagnostic_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

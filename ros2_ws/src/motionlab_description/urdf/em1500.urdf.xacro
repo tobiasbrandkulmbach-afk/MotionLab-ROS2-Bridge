@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!--
+  E-Motion 1500 of the Motion Lab. Joints x y z roll pitch yaw = /motionlab/em1500/state.
+
+  Sources:
+  - frame EM1500 in WORLD: Motion_Lab_Control/04_Modelling/MotionLab_Sim/plant/calibration.json. It is the centroid of
+    the upper joints (MRP, data sheet), 1.6896 m above WORLD z = 0 in the neutral pose.
+  - joints in the CAD (tools/make_platform_meshes.py, config/legs.yaml): upper joints 0.058 m above the origin of the
+    platform CAD, lower joints 0.096 m above the base CAD, which stands on WORLD z = 0.
+    (Var.z0 = 1.777 m in Parameters.m does not fit; the EM1500 is commented out in the Simscape plant.)
+-->
+<robot name="em1500" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find motionlab_description)/urdf/stewart.xacro"/>
+
+  <xacro:property name="height" value="1.689612"/>   <!-- EM1500 point above WORLD z = 0 (calibration) -->
+  <xacro:property name="upper_joints" value="0.058"/> <!-- upper joint plane above the platform CAD origin -->
+
+  <xacro:stewart em="em1500"
+                 xyz="0.391038 -1.780960 1.689612" rpy="3.140683 -0.001676 1.567442"
+                 base_xyz="0 0 ${height}"
+                 top_xyz="0 0 ${upper_joints}"
+                 base_mesh="em1500_base.stl" top_mesh="em1500_platform.stl"/>
+</robot>

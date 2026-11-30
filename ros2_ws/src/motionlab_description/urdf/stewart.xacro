@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<!--
+  Stewart platform (EM8000, EM1500) driven by its reported pose eta.
+
+  Joints x y z roll pitch yaw = /motionlab/<em>/state of the bridge (pose aEta [m, rad]).
+  <em>_neutral: body frame of the platform in the neutral pose = the calibrated frame <EM> in WORLD
+                (x forward, y starboard, z DOWN, Coordinate_Systems/calibration.json).
+  <em>:         body frame = frame of the reported pose. Like the PLC: p = t + R p_body, R = Rz(yaw) Ry(pitch) Rx(roll),
+                so the chain is x, y, z (prismatic) then yaw, pitch, roll.
+  Both meshes are in CAD frames with z up, hence the rotation by pi about x.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="stewart" params="em xyz rpy base_xyz top_xyz base_mesh top_mesh">
+    <link name="world"/>
+    <link name="${em}_neutral"/>
+    <link name="${em}_base">
+      <visual>
+        <geometry><mesh filename="package://motionlab_description/meshes/${base_mesh}"/></geometry>
+        <material name="${em}_base_grey"><color rgba="0.45 0.47 0.50 1"/></material>
+      </visual>
+    </link>
+    <link name="${em}_x"/><link name="${em}_y"/><link name="${em}_z"/>
+    <link name="${em}_yaw"/><link name="${em}_pitch"/>
+    <link name="${em}"/>
+    <link name="${em}_top">
+      <visual>
+        <geometry><mesh filename="package://motionlab_description/meshes/${top_mesh}"/></geometry>
+        <material name="${em}_top_blue"><color rgba="0.62 0.66 0.80 1"/></material>
+      </visual>
+    </link>
+
+    <joint name="${em}_calibration" type="fixed">
+      <parent link="world"/><child link="${em}_neutral"/><origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+    <joint name="${em}_base_fixed" type="fixed">
+      <parent link="${em}_neutral"/><child link="${em}_base"/><origin xyz="${base_xyz}" rpy="${pi} 0 0"/>
+    </joint>
+
+    <xacro:macro name="dof" params="name type parent child axis">
+      <joint name="${name}" type="${type}">
+        <parent link="${parent}"/><child link="${child}"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/><axis xyz="${axis}"/>
+        <limit lower="-3.2" upper="3.2" effort="1000" velocity="10"/>
+      </joint>
+    </xacro:macro>
+    <xacro:dof name="x" type="prismatic" parent="${em}_neutral" child="${em}_x" axis="1 0 0"/>
+    <xacro:dof name="y" type="prismatic" parent="${em}_x" child="${em}_y" axis="0 1 0"/>
+    <xacro:dof name="z" type="prismatic" parent="${em}_y" child="${em}_z" axis="0 0 1"/>
+    <xacro:dof name="yaw" type="revolute" parent="${em}_z" child="${em}_yaw" axis="0 0 1"/>
+    <xacro:dof name="pitch" type="revolute" parent="${em}_yaw" child="${em}_pitch" axis="0 1 0"/>
+    <xacro:dof name="roll" type="revolute" parent="${em}_pitch" child="${em}" axis="1 0 0"/>
+
+    <joint name="${em}_top_fixed" type="fixed">
+      <parent link="${em}"/><child link="${em}_top"/><origin xyz="${top_xyz}" rpy="${pi} 0 0"/>
+    </joint>
+  </xacro:macro>
+
+</robot>

@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!--
+  E-Motion 8000 of the Motion Lab, carries the Comau. Joints x y z roll pitch yaw = /motionlab/em8000/state.
+
+  Sources (Motion_Lab_Control/04_Modelling/MotionLab_Sim):
+  - frame EM8000 in WORLD and COMAU in EM8000: plant/calibration.json (quaternions converted to rpy)
+  - the EM8000 point (motion reference point) lies 0.2 m in front of and 0.1601 m below the deck frame,
+    the deck frame lies 2.835 m above the floor of the CAD in the neutral pose (plant/foot_offset.json)
+  - meshes: tools/make_platform_meshes.py (base in the CAD frame, top in the deck frame)
+-->
+<robot name="em8000" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find motionlab_description)/urdf/stewart.xacro"/>
+
+  <xacro:property name="ref_front" value="0.2"/>
+  <xacro:property name="ref_below_deck" value="0.1601"/>
+  <xacro:property name="deck_z0" value="2.835"/>
+
+  <!-- EM8000 frame: x forward, y starboard, z down. Deck and CAD frames: x forward, y left, z up. -->
+  <xacro:stewart em="em8000"
+                 xyz="-2.969662 1.976311 2.662845" rpy="3.140970 -0.000450 1.574117"
+                 base_xyz="${-ref_front} 0 ${deck_z0 - ref_below_deck}"
+                 top_xyz="${-ref_front} 0 ${-ref_below_deck}"
+                 base_mesh="em8000_base.stl" top_mesh="em8000_deck.stl"/>
+
+  <link name="comau_base_link"/>
+  <joint name="comau_mount" type="fixed">
+    <parent link="em8000"/><child link="comau_base_link"/>
+    <origin xyz="-1.082024 1.536042 -1.024461" rpy="-3.137903 -0.003551 2.091131"/>
+  </joint>
+</robot>

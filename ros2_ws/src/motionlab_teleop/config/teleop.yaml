@@ -1,0 +1,17 @@
+xbox_teleop:
+  ros__parameters:
+    rate_hz: 100.0
+    joy_timeout: 0.5          # s without /joy -> nothing is sent (engaged device: PLC sees the way as lost)
+    deadman_axes: [4, 5]      # LT + RT both fully pressed. For LB + RB instead: deadman_axes: [-1], deadman_buttons: [9, 10]
+    deadman_buttons: [-1]     # -1 = not used
+    trigger_pressed: -0.8     # triggers: 0 released .. -1 fully pressed
+    limit_margin: 0.95        # part of the PLC software range the teleop may use
+    stewart_vel_lin: 0.10     # m/s at 100 %
+    stewart_vel_ang: 0.10     # rad/s at 100 %
+    robot_vel: 0.30           # rad/s at 100 %
+    winch_vel: 0.20           # m/s at 100 % (FB_Winch in the Robot_PLC limits as well)
+    stewart_acc_lin: 0.20     # m/s^2
+    stewart_acc_ang: 0.20     # rad/s^2
+    robot_acc: 0.50           # rad/s^2
+    winch_acc: 0.30           # m/s^2
+    stop_decel_factor: 3.0    # braking after letting go of the dead man / the stick: this times faster

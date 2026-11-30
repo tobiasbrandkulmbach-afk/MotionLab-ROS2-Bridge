@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<!--
+  Comau SMART5 NJ 110-3.0 of the Motion Lab, without the winch.
+
+  Joint values = the joints of the PLC / bridge (/motionlab/robot/joint_states, names a1 ... a6, rad),
+  same convention as the controller kinematics (Abgabe/Doku/Coordinate_Systems, section 4):
+    r = a1 + a2 sin(q2) - L sin(q3) - a3 cos(q3),  p = (cos(q1) r, -sin(q1) r, d1 + a2 cos(q2) + L cos(q3) - a3 sin(q3))
+  q3 is the ABSOLUTE angle of the forearm (parallelogram), q3 = -90 deg = forearm horizontal.
+
+  comau_base_link = frame COMAU of the calibration: z up, x = reach at q1 = 0, origin at the bottom centre of the foot.
+  It hangs on the EM8000 (em8000.urdf.xacro publishes em8000 -> comau_base_link).
+  All link frames are parallel to comau_base_link in the home position q = (0, 0, -90, 0, 0, 0) deg,
+  which is also the pose of the Comau STEP assembly the meshes come from (tools/make_meshes.py).
+
+  The parallelogram (crank p04, rod p06) and the absolute q3 are built with mimic joints, which
+  robot_state_publisher computes itself. Only a1 ... a6 have to be published.
+
+  Limits are wide placeholders, only needed by the URDF format and the slider GUI. The real limits are in the
+  PLC (GVL_Limits) and can be changed there.
+  a4 ... a6 turn about -x, +y, -x of their link.
+-->
+<robot name="comau_nj110" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="a1" value="0.350"/>
+  <xacro:property name="d1" value="0.830"/>
+  <xacro:property name="a2" value="1.160"/>
+  <xacro:property name="a3" value="0.250"/>
+  <xacro:property name="d4" value="1.492"/>
+  <xacro:property name="d6" value="0.210"/>
+  <xacro:property name="crank_x" value="${0.031 - a1}"/>   <!-- end of the crank (pivot of the rod) from the shoulder axis -->
+  <xacro:property name="crank_z" value="${0.802 - d1}"/>
+  <xacro:property name="lim" value="${2*pi}"/>
+
+  <material name="comau_red"><color rgba="0.70 0.08 0.08 1"/></material>
+  <material name="comau_grey"><color rgba="0.35 0.35 0.38 1"/></material>
+
+  <xacro:macro name="part" params="name material">
+    <link name="comau_${name}">
+      <visual>
+        <geometry><mesh filename="package://motionlab_description/meshes/comau_${name}.stl"/></geometry>
+        <material name="${material}"/>
+      </visual>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="rev" params="name parent child xyz axis">
+    <joint name="${name}" type="revolute">
+      <parent link="comau_${parent}"/><child link="comau_${child}"/>
+      <origin xyz="${xyz}" rpy="0 0 0"/><axis xyz="${axis}"/>
+      <limit lower="${-lim}" upper="${lim}" effort="1000" velocity="3"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="mimic" params="name parent child xyz axis joint multiplier offset">
+    <joint name="${name}" type="revolute">
+      <parent link="comau_${parent}"/><child link="comau_${child}"/>
+      <origin xyz="${xyz}" rpy="0 0 0"/><axis xyz="${axis}"/>
+      <limit lower="${-4*pi}" upper="${4*pi}" effort="1000" velocity="10"/>
+      <mimic joint="${joint}" multiplier="${multiplier}" offset="${offset}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- main chain -->
+  <xacro:part name="base_link" material="comau_grey"/>
+  <xacro:part name="link1" material="comau_red"/>
+  <xacro:part name="link2" material="comau_red"/>
+  <xacro:part name="link3" material="comau_red"/>
+  <xacro:part name="link4" material="comau_red"/>
+  <xacro:part name="link5" material="comau_red"/>
+  <xacro:part name="link6" material="comau_grey"/>
+  <link name="comau_elbow"/>
+  <link name="comau_flange"/>
+
+  <xacro:rev name="a1" parent="base_link" child="link1" xyz="0 0 0" axis="0 0 -1"/>
+  <xacro:rev name="a2" parent="link1" child="link2" xyz="${a1} 0 ${d1}" axis="0 1 0"/>
+  <!-- elbow: undo the upper arm (frame then parallel to link1), then q3 as absolute angle -->
+  <xacro:mimic name="a3_abs" parent="link2" child="elbow" xyz="0 0 ${a2}" axis="0 1 0" joint="a2" multiplier="-1" offset="${-pi/2}"/>
+  <xacro:rev name="a3" parent="elbow" child="link3" xyz="0 0 0" axis="0 -1 0"/>
+  <xacro:rev name="a4" parent="link3" child="link4" xyz="0 0 ${a3}" axis="-1 0 0"/>
+  <xacro:rev name="a5" parent="link4" child="link5" xyz="${d4} 0 0" axis="0 1 0"/>
+  <xacro:rev name="a6" parent="link5" child="link6" xyz="${d6} 0 0" axis="-1 0 0"/>
+  <joint name="flange_fixed" type="fixed">
+    <parent link="comau_link6"/><child link="comau_flange"/><origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- parallelogram: crank on the shoulder axis parallel to the forearm, rod parallel to the upper arm -->
+  <xacro:part name="crank" material="comau_grey"/>
+  <xacro:part name="rod" material="comau_grey"/>
+  <link name="comau_rod_base"/>
+  <xacro:mimic name="crank_joint" parent="link1" child="crank" xyz="${a1} 0 ${d1}" axis="0 -1 0" joint="a3" multiplier="1" offset="${pi/2}"/>
+  <xacro:mimic name="rod_abs" parent="crank" child="rod_base" xyz="${crank_x} 0 ${crank_z}" axis="0 -1 0" joint="a3" multiplier="-1" offset="${-pi/2}"/>
+  <xacro:mimic name="rod_joint" parent="rod_base" child="rod" xyz="0 0 0" axis="0 1 0" joint="a2" multiplier="1" offset="0"/>
+
+</robot>

@@ -1,0 +1,35 @@
+[Unit]
+Description=Motion Lab ROS2 bridge (GVL_Remote.stOut / stInRos2 over ADS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Own system user: only its traffic to the PLC leaves with source 192.168.90.102 (own ADS route on the PLC,
+# the PLC accepts only one ADS connection per IP; the Grafana collector uses 192.168.90.101).
+User=motionlab-ros2
+Group=motionlab-ros2
+ExecStartPre=+/bin/sh -c 'ip addr show dev eno1 | grep -q "192.168.90.102/" || ip addr add 192.168.90.102/24 dev eno1; ip route replace 192.168.90.150/32 dev eno1 src 192.168.90.102 table 102; ip rule show | grep -q "lookup 102" || ip rule add uidrange $(id -u motionlab-ros2)-$(id -u motionlab-ros2) lookup 102 priority 100'
+ExecStart=/bin/bash -c 'source /etc/profile.d/motionlab-ros2.sh && exec ros2 run motionlab_ads_bridge ads_bridge --ros-args -r __ns:=/motionlab --params-file /opt/motionlab-ros2/ws/install/motionlab_ads_bridge/share/motionlab_ads_bridge/config/bridge.yaml'
+Environment=HOME=/var/lib/motionlab-ros2
+Environment=ROS_LOG_DIR=/var/log/motionlab-ros2
+StateDirectory=motionlab-ros2
+LogsDirectory=motionlab-ros2
+Restart=always
+RestartSec=5
+
+# hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

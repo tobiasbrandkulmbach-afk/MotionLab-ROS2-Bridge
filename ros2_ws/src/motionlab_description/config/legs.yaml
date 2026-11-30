@@ -1,0 +1,42 @@
+# Actuators (legs) of the Stewart platforms for stewart_legs.py.
+# state_topic: pose aEta of the bridge. The frames are those of urdf/em8000.urdf.xacro and em1500.urdf.xacro.
+# base_points: lower joints in <em>_base (CAD frame of the base, z up) [m], top_points: upper joints in <em>_top [m],
+# same order = same leg. Taken from the CAD (Motion_Lab_Control/04_Modelling/MotionLab_Sim/CAD_EM8000, CAD_EM1500):
+#   EM8000: centres of the joint housings (CARDANHUIS) of the lower and upper joint assemblies; the upper joint plane is
+#           0.04 m above the deck frame. Check: leg 2.80 m retracted, 3.43 m neutral (data sheet: stroke 1.562 m,
+#           neutral 0.1 m below mid-stroke).
+#   EM1500: centres of the joint bores (pairs at 60/180/-60 deg +-3.8 deg, r = 1.372 m, z = 0.096 m; platform: pairs at
+#           0/+-120 deg +-5.8 deg, r = 0.877 m, z = 0.058 m). Check: leg 1.55 m parked, 1.91 m neutral (stroke 0.8 m).
+# rate [Hz] of the markers. body: cylinder from the lower joint upwards, rod: piston rod from the upper joint downwards (lengths from the CAD).
+/motionlab/em8000/em8000_legs:
+  ros__parameters:
+    state_topic: /motionlab/em8000/state
+    base_frame: em8000_base
+    neutral_frame: em8000_neutral
+    body_frame: em8000
+    top_frame: em8000_top
+    rate: 20.0
+    base_points: [-2.6724, -0.1143, 0.25,   1.2357, -2.3722, 0.25,   1.4337, -2.2579, 0.25,
+                   1.4337,  2.2579, 0.25,   1.2357,  2.3722, 0.25,  -2.6724,  0.1143, 0.25]
+    top_points:  [-1.0989, -1.6667, 0.04,  -0.9009, -1.7810, 0.04,   1.9898, -0.1143, 0.04,
+                   1.9898,  0.1143, 0.04,  -0.9009,  1.7810, 0.04,  -1.0989,  1.6667, 0.04]
+    body_length: 2.45
+    body_diameter: 0.26
+    rod_length: 2.0
+    rod_diameter: 0.11
+/motionlab/em1500/em1500_legs:
+  ros__parameters:
+    state_topic: /motionlab/em1500/state
+    base_frame: em1500_base
+    neutral_frame: em1500_neutral
+    body_frame: em1500
+    top_frame: em1500_top
+    rate: 20.0
+    base_points: [-1.3690, -0.0909, 0.096,   0.6057, -1.2310, 0.096,   0.7632, -1.1401, 0.096,
+                   0.7632,  1.1401, 0.096,   0.6057,  1.2310, 0.096,  -1.3690,  0.0909, 0.096]
+    top_points:  [-0.5130, -0.7113, 0.058,  -0.3595, -0.7999, 0.058,   0.8725, -0.0886, 0.058,
+                   0.8725,  0.0886, 0.058,  -0.3595,  0.7999, 0.058,  -0.5130,  0.7113, 0.058]
+    body_length: 1.30
+    body_diameter: 0.15
+    rod_length: 1.12
+    rod_diameter: 0.07

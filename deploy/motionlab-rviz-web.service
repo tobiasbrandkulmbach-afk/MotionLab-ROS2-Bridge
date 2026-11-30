@@ -1,0 +1,35 @@
+[Unit]
+Description=Motion Lab RViz as a web page (Xvfb, RViz, x11vnc, noVNC on 192.168.90.101:6080)
+After=motionlab-visualization.service
+Wants=motionlab-visualization.service
+
+[Service]
+User=motionlab-ros2
+Group=motionlab-ros2
+ExecStart=/opt/motionlab-ros2/rviz_web.sh
+Environment=HOME=/var/lib/motionlab-ros2
+Environment=ROS_LOG_DIR=/var/log/motionlab-ros2
+StateDirectory=motionlab-ros2
+LogsDirectory=motionlab-ros2
+Restart=always
+RestartSec=5
+
+# software rendering must not take the CPU from the bridge
+Nice=10
+CPUQuota=150%
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
